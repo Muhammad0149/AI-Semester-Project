@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart City Delivery Control Tower</title>
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Smart City Delivery Control Tower <span class="badge cyan" id="instBadge">Project</span></h1>
+      <div class="stamp" id="stamp"></div>
+    </div>
+    <div class="top-controls">
+      <label class="inline">Config
+        <select id="config">
+          <option value="C0">C0 (OEL planner only)</option>
+          <option value="C1">C1 (+ CSP schedule)</option>
+          <option value="C2" selected>C2 (+ risk network)</option>
+        </select>
+      </label>
+      <label class="inline">Day <input type="number" id="day" min="0" max="364" value="0" style="width:64px" /></label>
+      <button class="btn primary" id="btnStep">Next Slot +1</button>
+      <button class="btn success" id="btnPlay">Auto-Play</button>
+      <button class="btn danger" id="btnReset">Reset Day</button>
+      <div class="pill" id="slotPill"><span class="dot"></span><span id="slotText">Slot -</span></div>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="card map-card">
+      <div class="card-bar">
+        <div class="inline">
+          <label class="inline"><input type="checkbox" id="chkRisk" /> Risk overlay</label>
+          <label class="inline"><input type="checkbox" id="chkRival" checked /> Rival path</label>
+          <label class="inline"><input type="checkbox" id="chkOneway" checked /> One-way arrows</label>
+        </div>
+        <div class="event" id="event">Loading the instance ...</div>
+      </div>
+      <div class="canvas-wrap">
+        <canvas id="map"></canvas>
+        <div class="overlay" id="weather">Weather: -</div>
+      </div>
+      <div class="legend" id="legend">
+        <span><i class="sw road"></i>Road</span>
+        <span><i class="sw grass"></i>Grass</span>
+        <span><i class="sw mud"></i>Mud</span>
+        <span><i class="sw ford"></i>Ford</span>
+        <span><i class="sw toll"></i>Toll</span>
+        <span><i class="sw depot"></i>Depot</span>
+        <span id="vehLegend"></span>
+        <span><i class="sw rival"></i>Rival</span>
+        <span><i class="sw closure"></i>Closed road</span>
+        <span><i class="sw event"></i>Public event</span>
+        <span class="hover" id="hover">hover a cell</span>
+      </div>
+    </section>
+
+    <aside class="card side-card">
+      <nav class="tabs five">
+        <button class="tab active" data-tab="fleet">Fleet</button>
+        <button class="tab" data-tab="risk">Risk</button>
+        <button class="tab" data-tab="rival">Rival</button>
+        <button class="tab" data-tab="viva">Proj. Viva</button>
+        <button class="tab" data-tab="dispatch">Dispatch</button>
+      </nav>
+
+      <div class="pane active" id="pane-fleet">
+        <div class="metrics">
+          <div class="metric"><span class="m-label">On-time so far</span><span class="m-val good" id="mOnTime">-</span></div>
+          <div class="metric"><span class="m-label">Delivered</span><span class="m-val" id="mDelivered">-</span></div>
+          <div class="metric"><span class="m-label">Late / failed</span><span class="m-val bad" id="mLate">-</span></div>
+          <div class="metric"><span class="m-label">Day result</span><span class="m-val" id="mDay">-</span></div>
+        </div>
+        <div class="veh-list" id="vehList"></div>
+        <div class="box">
+          <div class="box-title"><span>Executed schedule (vehicle × slot, parcels per trip)</span><span id="solverTag" class="cyan-text">-</span></div>
+          <div id="cspMatrix"></div>
+        </div>
+        <div class="log" id="eventLog"></div>
+      </div>
+
+      <div class="pane" id="pane-risk">
+        <div class="box">
+          <div class="row-between"><strong>P(delay | evidence)</strong><b id="rDelay" class="amber-text">-</b></div>
+          <div class="bar-track"><div class="bar-fill" id="rBar"></div></div>
+          <div class="row-between small"><span>P(congestion high): <b id="rCong">-</b></span><span>Cost factor 1 + λ·P: <b id="rMult" class="cyan-text">-</b></span></div>
+        </div>
+        <div class="small muted" style="margin:8px 0 5px">Evidence (exact inference in the 6-node network, pgmpy):</div>
+        <div class="toggles">
+          <button class="toggle" id="tgWeather">Weather: clear</button>
+          <button class="toggle" id="tgRush">Rush hour: no</button>
+          <button class="toggle" id="tgEvent">Public event: no</button>
+          <button class="toggle" id="tgVehicle">Vehicle: unknown</button>
+        </div>
+        <div class="form">
+          <label class="full">Risk factor λ: <b id="vLambda"></b><input type="range" id="rLambda" min="0" max="2" step="0.01" /></label>
+          <label class="check full"><input type="checkbox" id="chkFollow" checked /> Follow the day: weather, rush hour and event of the current slot</label>
+        </div>
+        <div class="note"><strong>How risk changes routes (C2)</strong>Each cell cost becomes c × (1 + λ · P(delay)).
+          The overlay on the map shows P(delay) for every cell at the current slot: rush hour raises it on road
+          cells in slots 1, 2, 7 and 8, and a public event raises it inside its circle.</div>
+      </div>
+
+      <div class="pane" id="pane-rival">
+        <div class="form">
+          <label>Vehicle depth (plies)<input type="number" id="gDepth" min="1" max="6" value="4" /></label>
+          <label>Rival depth<input type="number" id="gRDepth" min="1" max="6" /></label>
+          <label>Slip prob: <b id="vGSlip"></b><input type="range" id="gSlip" min="0" max="0.5" step="0.01" /></label>
+          <label>Rival type
+            <select id="gKind"><option value="interceptor">interceptor</option><option value="chaser">chaser</option><option value="blocker">blocker</option></select>
+          </label>
+          <label>Game seed<input type="number" id="gSeed" min="0" value="0" /></label>
+          <label>Timer (s)<input type="number" id="gTimer" min="0.05" step="0.05" value="0.35" /></label>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" id="btnGame">Play encounter</button>
+          <button class="btn secondary" id="btnGameNext">Next seed</button>
+        </div>
+        <div class="metrics" style="margin-top:10px">
+          <div class="metric"><span class="m-label">Outcome</span><span class="m-val" id="gOutcome">-</span></div>
+          <div class="metric"><span class="m-label">Moves / slips / replans</span><span class="m-val" id="gMoves">-</span></div>
+        </div>
+        <table class="table" id="gNodes"></table>
+        <div class="note"><strong>Task 1 encounter</strong>The vehicle must reach the route cell 8 moves ahead while the
+          rival tries to catch it. The vehicle uses Alpha-Beta with the tuned weights; the table compares Minimax and
+          Alpha-Beta nodes from the first position (same root value, fewer nodes).</div>
+      </div>
+
+      <div class="pane" id="pane-viva">
+        <div class="form">
+          <label>Fleet size<input type="number" id="vFleet" min="1" max="8" /></label>
+          <label>Vehicle capacity<input type="number" id="vCap" min="1" max="20" /></label>
+          <label>Parcels / day<input type="number" id="vParcels" min="5" max="200" /></label>
+          <label>Time slots<input type="number" id="vHorizon" min="4" max="16" /></label>
+          <label>Window width (slots)<input type="number" id="vWindow" min="1" max="8" /></label>
+          <label>Charging bays<input type="number" id="vBays" min="1" max="4" /></label>
+          <label>Risk λ<input type="number" id="vLam" min="0" max="3" step="0.01" /></label>
+          <label>Slip scale (× 0.10)<input type="number" id="vSlip" min="0" max="5" step="0.1" /></label>
+          <label>Road cost<input type="number" id="tRoad" min="0.5" step="0.5" /></label>
+          <label>Grass cost<input type="number" id="tGrass" min="0.5" step="0.5" /></label>
+          <label>Mud cost<input type="number" id="tMud" min="0.5" step="0.5" /></label>
+          <label>Ford cost<input type="number" id="tFord" min="0.5" step="0.5" /></label>
+          <label class="check full"><input type="checkbox" id="vUseDis" /> Disruptions on</label>
+        </div>
+        <div class="small muted" style="margin:10px 0 5px;font-weight:600">Disruption events (slot, type, target):</div>
+        <div id="disList"></div>
+        <div class="btn-row">
+          <button class="btn primary" id="btnApply">Apply &amp; Rerun Day</button>
+          <button class="btn secondary" id="btnAddDis">Add event</button>
+          <button class="btn danger" id="btnDefaults">Defaults</button>
+        </div>
+        <div class="note"><strong>Viva tip</strong>Set parcels to 122 (the stress test) or the fleet to 2 to make the
+          day over-constrained: backtracking gives up, min-conflicts repairs the schedule and drops parcels.</div>
+      </div>
+
+      <div class="pane" id="pane-dispatch">
+        <div class="chips">
+          <button class="chip">Deliver stop 2 first, then the rest.</button>
+          <button class="chip">Is the east corridor risky now in the rain?</button>
+          <button class="chip">Vehicle 1 broke down at slot 5, fix the schedule.</button>
+          <button class="chip">Simulate day 3 with config C1.</button>
+          <button class="chip danger-chip">Deliver stop 7 first.</button>
+          <button class="chip danger-chip">Truck 9 broke down at slot 3.</button>
+        </div>
+        <div class="dispatch-row">
+          <input type="text" id="dispatchInput" placeholder="Ask the control tower (4 tools) ..." />
+          <button class="btn primary" id="btnSend">Send</button>
+        </div>
+        <pre class="tao" id="dispatchLog"></pre>
+      </div>
+    </aside>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

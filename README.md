@@ -25,7 +25,8 @@ python -m venv .venv
 pip install -r requirements.txt
 python run_all.py              # all four tasks, 10 days x 3 configurations (about 1-2 minutes)
 python run_all.py --quick      # fewer games and 3 days, for a fast check
-python dashboard.py            # the control-tower dashboard
+python webapp.py               # the control-tower web frontend (opens http://127.0.0.1:8010)
+python dashboard.py            # the older tkinter dashboard (used for the report screenshot)
 ```
 
 Output goes to `results/`: CSV and Markdown tables (`T1_*` … `T4_*`), figures (`fig_*.png`),
@@ -34,6 +35,26 @@ Output goes to `results/`: CSV and Markdown tables (`T1_*` … `T4_*`), figures 
 `python run_all.py --screenshot` also opens the dashboard for a moment and saves
 `results/fig_dashboard_screen.png`. It copies only the dashboard window's own pixels (Windows), never the
 rest of the screen.
+
+## Web frontend (control tower)
+
+`python webapp.py` starts a local server (standard library only) and opens the page in `web/`. The
+server runs the real simulation, risk network, rival search and dispatcher; the page only draws a
+top-down map. All values come from this repo's own instance and project extension.
+
+- **Top bar:** configuration (C0, C1, C2), day number, **Next Slot +1**, **Auto-Play**, **Reset Day**.
+  A whole day is simulated once, then replayed slot by slot: vehicles, rival, parcel targets, closed
+  roads and the public event are drawn on the map; risk overlay, rival path and one-way arrows can be toggled.
+- **Fleet:** on-time rate, delivered, late and failed parcels so far, one card per vehicle (capabilities,
+  condition, status), the executed schedule (vehicle × slot), the solver used and the event log.
+- **Risk:** exact P(delay) and P(congestion) for chosen evidence (weather, rush hour, public event,
+  vehicle condition), the cost factor 1 + λ·P(delay) and the risk overlay for the current slot.
+- **Rival:** plays one Task 1 encounter (vehicle depth, rival depth, slip, rival type, seed) zoomed in on
+  the map, with Minimax and Alpha-Beta node counts from its first position.
+- **Proj. Viva:** fleet size, capacity, parcels per day, slots, window width, charging bays, λ, slip
+  scale, terrain costs and the disruption list (slot, type, target); **Apply & Rerun Day** and **Defaults**.
+- **Dispatch:** the 4-tool dispatcher with example requests, showing each tool call, rejected arguments
+  and the result. It uses the offline rules unless started with `python webapp.py --llm claude`.
 
 ## Changing a parameter (viva)
 
@@ -64,6 +85,7 @@ Two backends:
   ```bash
   python run_all.py --llm claude
   python dashboard.py --llm claude
+  python webapp.py --llm claude
   ```
 
   With `--llm auto` (the default) Claude is used only if `ANTHROPIC_API_KEY` is set.
@@ -78,6 +100,7 @@ Two backends:
 | `risk.py` | Trip simulator (hidden ground truth), CPT estimation, pgmpy model, rejection sampling, risk maps. |
 | `simulation.py` | One day of operations for C0/C1/C2, disruptions and rescheduling. |
 | `dispatcher.py` | Tool schemas, validation, Claude and offline backends, the 10 test requests. |
+| `webapp.py`, `web/` | Web frontend: local server plus a top-down control-tower page. |
 | `dashboard.py` | tkinter dashboard: map and routes, schedule, risk, rival, dispatcher. |
 | `run_all.py` | Reproduces every table and figure in the report. |
 | `oel_core/` | OEL modules used by the project (copied from the OEL repository). |
