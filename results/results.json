@@ -1,0 +1,1241 @@
+{
+  "stamp": "Muhammad Bin Aaqil (000000466455) | BESE 29 C | CS-370 AI",
+  "instance": {
+    "instance_id": "94656f99",
+    "grid_size": 38,
+    "terrain_cost": {
+      "road": 3,
+      "grass": 6,
+      "mud": 8,
+      "ford": 9
+    },
+    "obstacle_density": 0.234,
+    "start": [
+      19,
+      27
+    ],
+    "delivery_stops": [
+      [
+        17,
+        25
+      ],
+      [
+        23,
+        10
+      ],
+      [
+        23,
+        27
+      ]
+    ],
+    "adversary": "interceptor",
+    "slip_probability": 0.1,
+    "adversary_search_depth": 3,
+    "twists": [
+      "one_way_streets",
+      "toll_gates_budget"
+    ]
+  },
+  "extension": {
+    "fleet_size": 4,
+    "vehicle_capacity": 7,
+    "vehicle_capabilities": [
+      [
+        "standard",
+        "hazmat",
+        "cold_chain"
+      ],
+      [
+        "standard",
+        "cold_chain"
+      ],
+      [
+        "standard",
+        "cold_chain"
+      ],
+      [
+        "standard"
+      ]
+    ],
+    "special_parcel_classes": [
+      "hazmat",
+      "cold_chain"
+    ],
+    "parcels_per_day": 46,
+    "stress_test_parcels": 122,
+    "horizon_slots": 10,
+    "time_window_width_slots": 3,
+    "charging_bays": 1,
+    "bn_extra_causes": [
+      "public_event",
+      "vehicle_condition"
+    ],
+    "risk_lambda": 0.73,
+    "disruptions": [
+      {
+        "slot": 5,
+        "type": "vehicle_breakdown",
+        "target": 1
+      },
+      {
+        "slot": 6,
+        "type": "rival_swarm",
+        "target": 4
+      },
+      {
+        "slot": 7,
+        "type": "road_closure",
+        "target": 0
+      }
+    ]
+  },
+  "overrides": {},
+  "slot_len": 450.0,
+  "dock_per_slot": 3,
+  "t1_nodes": [
+    {
+      "depth": 1,
+      "minimax_nodes": 4.9,
+      "alphabeta_nodes_unordered": 4.9,
+      "alphabeta_nodes_ordered": 4.9,
+      "pruned_%": 0.0,
+      "same_root_value": "12/12"
+    },
+    {
+      "depth": 2,
+      "minimax_nodes": 21.8,
+      "alphabeta_nodes_unordered": 16.1,
+      "alphabeta_nodes_ordered": 14.1,
+      "pruned_%": 35.2,
+      "same_root_value": "12/12"
+    },
+    {
+      "depth": 3,
+      "minimax_nodes": 87.5,
+      "alphabeta_nodes_unordered": 52.2,
+      "alphabeta_nodes_ordered": 33.5,
+      "pruned_%": 61.7,
+      "same_root_value": "12/12"
+    },
+    {
+      "depth": 4,
+      "minimax_nodes": 365.7,
+      "alphabeta_nodes_unordered": 155.3,
+      "alphabeta_nodes_ordered": 76.6,
+      "pruned_%": 79.1,
+      "same_root_value": "12/12"
+    },
+    {
+      "depth": 5,
+      "minimax_nodes": 1477.7,
+      "alphabeta_nodes_unordered": 408.0,
+      "alphabeta_nodes_ordered": 144.8,
+      "pruned_%": 90.2,
+      "same_root_value": "12/12"
+    },
+    {
+      "depth": 6,
+      "minimax_nodes": 6247.7,
+      "alphabeta_nodes_unordered": 1221.2,
+      "alphabeta_nodes_ordered": 375.9,
+      "pruned_%": 94.0,
+      "same_root_value": "12/12"
+    }
+  ],
+  "t1_tuning": [
+    {
+      "weights": "A default",
+      "route": 4.0,
+      "rival_dist": 1.5,
+      "budget": 0.5,
+      "delivered": 3.0,
+      "mobility": 0.5,
+      "danger": 4.0,
+      "games": 40,
+      "wins": 12,
+      "draws": 12,
+      "losses": 16,
+      "score(w-l)": -4
+    },
+    {
+      "weights": "B route-greedy",
+      "route": 8.0,
+      "rival_dist": 0.5,
+      "budget": 0.5,
+      "delivered": 3.0,
+      "mobility": 0.2,
+      "danger": 1.0,
+      "games": 40,
+      "wins": 15,
+      "draws": 6,
+      "losses": 19,
+      "score(w-l)": -4
+    },
+    {
+      "weights": "C cautious",
+      "route": 3.0,
+      "rival_dist": 3.0,
+      "budget": 0.5,
+      "delivered": 3.0,
+      "mobility": 1.0,
+      "danger": 8.0,
+      "games": 40,
+      "wins": 11,
+      "draws": 15,
+      "losses": 14,
+      "score(w-l)": -3
+    },
+    {
+      "weights": "D balanced",
+      "route": 5.0,
+      "rival_dist": 2.0,
+      "budget": 0.3,
+      "delivered": 4.0,
+      "mobility": 1.0,
+      "danger": 6.0,
+      "games": 40,
+      "wins": 12,
+      "draws": 11,
+      "losses": 17,
+      "score(w-l)": -5
+    },
+    {
+      "weights": "E very cautious",
+      "route": 2.0,
+      "rival_dist": 4.0,
+      "budget": 0.5,
+      "delivered": 2.0,
+      "mobility": 2.0,
+      "danger": 10.0,
+      "games": 40,
+      "wins": 10,
+      "draws": 16,
+      "losses": 14,
+      "score(w-l)": -4
+    },
+    {
+      "weights": "F no rival features",
+      "route": 4.0,
+      "rival_dist": 0.0,
+      "budget": 0.5,
+      "delivered": 3.0,
+      "mobility": 0.5,
+      "danger": 0.0,
+      "games": 40,
+      "wins": 14,
+      "draws": 4,
+      "losses": 22,
+      "score(w-l)": -8
+    }
+  ],
+  "t1_best_weights": "C cautious",
+  "t1_games": [
+    {
+      "vehicle_depth": 2,
+      "slip_p": 0.1,
+      "games": 60,
+      "wins": 20,
+      "win_rate (95% CI)": "0.33 [0.23, 0.46]",
+      "draws": 25,
+      "draw_rate (95% CI)": "0.42 [0.30, 0.54]",
+      "losses": 15,
+      "loss_rate (95% CI)": "0.25 [0.16, 0.37]",
+      "losses_within_2_moves_of_slip": 14,
+      "slips/game": "1.48 \u00b1 0.36",
+      "replans/game": "1.48 \u00b1 0.36",
+      "games_with_replan_%": 66.7,
+      "nodes/decision": "14 \u00b1 1"
+    },
+    {
+      "vehicle_depth": 4,
+      "slip_p": 0.1,
+      "games": 60,
+      "wins": 21,
+      "win_rate (95% CI)": "0.35 [0.24, 0.48]",
+      "draws": 20,
+      "draw_rate (95% CI)": "0.33 [0.23, 0.46]",
+      "losses": 19,
+      "loss_rate (95% CI)": "0.32 [0.21, 0.44]",
+      "losses_within_2_moves_of_slip": 19,
+      "slips/game": "1.32 \u00b1 0.33",
+      "replans/game": "1.32 \u00b1 0.33",
+      "games_with_replan_%": 65.0,
+      "nodes/decision": "79 \u00b1 8"
+    },
+    {
+      "vehicle_depth": 6,
+      "slip_p": 0.1,
+      "games": 60,
+      "wins": 23,
+      "win_rate (95% CI)": "0.38 [0.27, 0.51]",
+      "draws": 22,
+      "draw_rate (95% CI)": "0.37 [0.26, 0.49]",
+      "losses": 15,
+      "loss_rate (95% CI)": "0.25 [0.16, 0.37]",
+      "losses_within_2_moves_of_slip": 15,
+      "slips/game": "1.28 \u00b1 0.31",
+      "replans/game": "1.28 \u00b1 0.31",
+      "games_with_replan_%": 65.0,
+      "nodes/decision": "398 \u00b1 62"
+    },
+    {
+      "vehicle_depth": 4,
+      "slip_p": 0.0,
+      "games": 60,
+      "wins": 31,
+      "win_rate (95% CI)": "0.52 [0.39, 0.64]",
+      "draws": 29,
+      "draw_rate (95% CI)": "0.48 [0.36, 0.61]",
+      "losses": 0,
+      "loss_rate (95% CI)": "0.00 [0.00, 0.06]",
+      "losses_within_2_moves_of_slip": 0,
+      "slips/game": "0.00 \u00b1 0.00",
+      "replans/game": "0.00 \u00b1 0.00",
+      "games_with_replan_%": 0.0,
+      "nodes/decision": "75 \u00b1 7"
+    }
+  ],
+  "t2_constraints": [
+    {
+      "id": "a",
+      "rule": "time window",
+      "scope": "X_p",
+      "check": "t_p in [e_p, l_p]",
+      "type": "unary"
+    },
+    {
+      "id": "b",
+      "rule": "special class",
+      "scope": "X_p",
+      "check": "class_p in caps(v_p)",
+      "type": "unary"
+    },
+    {
+      "id": "c",
+      "rule": "capacity",
+      "scope": "all p with X_p=(v,t)",
+      "check": "count <= 7",
+      "type": "n-ary"
+    },
+    {
+      "id": "d",
+      "rule": "travel time",
+      "scope": "all p with X_p=(v,t)",
+      "check": "NN-tour cost(OEL cost(a,b)) + 4/stop <= 450",
+      "type": "n-ary"
+    },
+    {
+      "id": "e",
+      "rule": "depot dock",
+      "scope": "all p with t_p=t",
+      "check": "#vehicles active in t <= 3",
+      "type": "n-ary"
+    },
+    {
+      "id": "f",
+      "rule": "toll budget (twist)",
+      "scope": "all p with v_p=v",
+      "check": "sum toll_p <= 56",
+      "type": "n-ary"
+    }
+  ],
+  "t2_solvers": [
+    {
+      "instance": "daily",
+      "parcels": 46,
+      "toll_budget/vehicle": 56,
+      "method": "backtracking + MRV + FC",
+      "assignments_tried": 46,
+      "backtracks/steps": 0,
+      "time_s": 0.004,
+      "solved": true,
+      "violated_constraints": 0
+    },
+    {
+      "instance": "daily",
+      "parcels": 46,
+      "toll_budget/vehicle": 56,
+      "method": "plain backtracking (no MRV, no FC)",
+      "assignments_tried": 5732,
+      "backtracks/steps": 5686,
+      "time_s": 0.035,
+      "solved": true,
+      "violated_constraints": 0
+    },
+    {
+      "instance": "daily",
+      "parcels": 46,
+      "toll_budget/vehicle": 56,
+      "method": "min-conflicts",
+      "assignments_tried": 58,
+      "backtracks/steps": 12,
+      "time_s": 0.002,
+      "solved": true,
+      "violated_constraints": 0
+    },
+    {
+      "instance": "stress",
+      "parcels": 122,
+      "toll_budget/vehicle": 135,
+      "method": "backtracking + MRV + FC",
+      "assignments_tried": 122,
+      "backtracks/steps": 0,
+      "time_s": 0.024,
+      "solved": true,
+      "violated_constraints": 0
+    },
+    {
+      "instance": "stress",
+      "parcels": 122,
+      "toll_budget/vehicle": 135,
+      "method": "min-conflicts",
+      "assignments_tried": 917,
+      "backtracks/steps": 795,
+      "time_s": 0.167,
+      "solved": true,
+      "violated_constraints": 0
+    },
+    {
+      "instance": "daily (tight toll budget)",
+      "parcels": 46,
+      "toll_budget/vehicle": 47,
+      "method": "backtracking + MRV + FC",
+      "assignments_tried": 200001,
+      "backtracks/steps": 200001,
+      "time_s": 4.312,
+      "solved": false,
+      "violated_constraints": "-"
+    },
+    {
+      "instance": "daily (tight toll budget)",
+      "parcels": 46,
+      "toll_budget/vehicle": 47,
+      "method": "min-conflicts",
+      "assignments_tried": 50046,
+      "backtracks/steps": 50000,
+      "time_s": 3.999,
+      "solved": false,
+      "violated_constraints": 3
+    },
+    {
+      "instance": "stress (tight toll budget)",
+      "parcels": 122,
+      "toll_budget/vehicle": 113,
+      "method": "backtracking + MRV + FC",
+      "assignments_tried": 200000,
+      "backtracks/steps": 200000,
+      "time_s": 5.909,
+      "solved": false,
+      "violated_constraints": "-"
+    },
+    {
+      "instance": "stress (tight toll budget)",
+      "parcels": 122,
+      "toll_budget/vehicle": 113,
+      "method": "min-conflicts",
+      "assignments_tried": 50122,
+      "backtracks/steps": 50000,
+      "time_s": 11.308,
+      "solved": false,
+      "violated_constraints": 19
+    }
+  ],
+  "t2_schedule": [
+    {
+      "slot": 0,
+      "vehicle": 0,
+      "parcels": 2,
+      "trip_time": 417.0,
+      "classes": "cold_chain",
+      "tolls": 12
+    },
+    {
+      "slot": 1,
+      "vehicle": 0,
+      "parcels": 3,
+      "trip_time": 351.0,
+      "classes": "cold_chain",
+      "tolls": 4
+    },
+    {
+      "slot": 1,
+      "vehicle": 2,
+      "parcels": 1,
+      "trip_time": 139.0,
+      "classes": "cold_chain",
+      "tolls": 0
+    },
+    {
+      "slot": 1,
+      "vehicle": 3,
+      "parcels": 1,
+      "trip_time": 350.0,
+      "classes": "standard",
+      "tolls": 8
+    },
+    {
+      "slot": 2,
+      "vehicle": 0,
+      "parcels": 4,
+      "trip_time": 435.0,
+      "classes": "cold_chain,hazmat,standard",
+      "tolls": 0
+    },
+    {
+      "slot": 2,
+      "vehicle": 1,
+      "parcels": 4,
+      "trip_time": 398.0,
+      "classes": "standard",
+      "tolls": 16
+    },
+    {
+      "slot": 3,
+      "vehicle": 0,
+      "parcels": 6,
+      "trip_time": 442.0,
+      "classes": "cold_chain,hazmat,standard",
+      "tolls": 28
+    },
+    {
+      "slot": 3,
+      "vehicle": 2,
+      "parcels": 1,
+      "trip_time": 265.0,
+      "classes": "standard",
+      "tolls": 0
+    },
+    {
+      "slot": 4,
+      "vehicle": 0,
+      "parcels": 2,
+      "trip_time": 193.0,
+      "classes": "hazmat,standard",
+      "tolls": 0
+    },
+    {
+      "slot": 4,
+      "vehicle": 2,
+      "parcels": 2,
+      "trip_time": 397.0,
+      "classes": "cold_chain,standard",
+      "tolls": 8
+    },
+    {
+      "slot": 5,
+      "vehicle": 1,
+      "parcels": 2,
+      "trip_time": 407.0,
+      "classes": "standard",
+      "tolls": 20
+    },
+    {
+      "slot": 5,
+      "vehicle": 2,
+      "parcels": 2,
+      "trip_time": 407.0,
+      "classes": "standard",
+      "tolls": 20
+    },
+    {
+      "slot": 5,
+      "vehicle": 3,
+      "parcels": 2,
+      "trip_time": 329.0,
+      "classes": "standard",
+      "tolls": 16
+    },
+    {
+      "slot": 6,
+      "vehicle": 0,
+      "parcels": 2,
+      "trip_time": 431.0,
+      "classes": "cold_chain,hazmat",
+      "tolls": 9
+    },
+    {
+      "slot": 6,
+      "vehicle": 1,
+      "parcels": 3,
+      "trip_time": 392.0,
+      "classes": "cold_chain,standard",
+      "tolls": 0
+    },
+    {
+      "slot": 6,
+      "vehicle": 2,
+      "parcels": 2,
+      "trip_time": 382.0,
+      "classes": "cold_chain,standard",
+      "tolls": 16
+    },
+    {
+      "slot": 7,
+      "vehicle": 0,
+      "parcels": 2,
+      "trip_time": 241.0,
+      "classes": "standard",
+      "tolls": 0
+    },
+    {
+      "slot": 7,
+      "vehicle": 2,
+      "parcels": 1,
+      "trip_time": 396.0,
+      "classes": "standard",
+      "tolls": 12
+    },
+    {
+      "slot": 7,
+      "vehicle": 3,
+      "parcels": 1,
+      "trip_time": 363.0,
+      "classes": "standard",
+      "tolls": 12
+    },
+    {
+      "slot": 8,
+      "vehicle": 0,
+      "parcels": 1,
+      "trip_time": 276.0,
+      "classes": "standard",
+      "tolls": 0
+    },
+    {
+      "slot": 8,
+      "vehicle": 1,
+      "parcels": 1,
+      "trip_time": 311.0,
+      "classes": "standard",
+      "tolls": 0
+    },
+    {
+      "slot": 8,
+      "vehicle": 3,
+      "parcels": 1,
+      "trip_time": 377.0,
+      "classes": "standard",
+      "tolls": 4
+    }
+  ],
+  "t3_cpts": {
+    "Weather": [
+      {
+        "P(Weather=clear)": 0.601,
+        "P(Weather=rain)": 0.297,
+        "P(Weather=storm)": 0.103,
+        "count": 5000
+      }
+    ],
+    "RushHour": [
+      {
+        "P(RushHour=no)": 0.612,
+        "P(RushHour=yes)": 0.388,
+        "count": 5000
+      }
+    ],
+    "PublicEvent": [
+      {
+        "P(PublicEvent=no)": 0.839,
+        "P(PublicEvent=yes)": 0.161,
+        "count": 5000
+      }
+    ],
+    "VehicleCondition": [
+      {
+        "P(VehicleCondition=good)": 0.808,
+        "P(VehicleCondition=poor)": 0.192,
+        "count": 5000
+      }
+    ],
+    "Congestion": [
+      {
+        "Weather": "clear",
+        "RushHour": "no",
+        "PublicEvent": "no",
+        "P(Congestion=low)": 0.992,
+        "P(Congestion=high)": 0.008,
+        "count": 1547
+      },
+      {
+        "Weather": "clear",
+        "RushHour": "no",
+        "PublicEvent": "yes",
+        "P(Congestion=low)": 0.625,
+        "P(Congestion=high)": 0.375,
+        "count": 286
+      },
+      {
+        "Weather": "clear",
+        "RushHour": "yes",
+        "PublicEvent": "no",
+        "P(Congestion=low)": 0.474,
+        "P(Congestion=high)": 0.526,
+        "count": 989
+      },
+      {
+        "Weather": "clear",
+        "RushHour": "yes",
+        "PublicEvent": "yes",
+        "P(Congestion=low)": 0.038,
+        "P(Congestion=high)": 0.962,
+        "count": 183
+      },
+      {
+        "Weather": "rain",
+        "RushHour": "no",
+        "PublicEvent": "no",
+        "P(Congestion=low)": 0.842,
+        "P(Congestion=high)": 0.158,
+        "count": 764
+      },
+      {
+        "Weather": "rain",
+        "RushHour": "no",
+        "PublicEvent": "yes",
+        "P(Congestion=low)": 0.139,
+        "P(Congestion=high)": 0.861,
+        "count": 142
+      },
+      {
+        "Weather": "rain",
+        "RushHour": "yes",
+        "PublicEvent": "no",
+        "P(Congestion=low)": 0.115,
+        "P(Congestion=high)": 0.885,
+        "count": 486
+      },
+      {
+        "Weather": "rain",
+        "RushHour": "yes",
+        "PublicEvent": "yes",
+        "P(Congestion=low)": 0.011,
+        "P(Congestion=high)": 0.989,
+        "count": 91
+      },
+      {
+        "Weather": "storm",
+        "RushHour": "no",
+        "PublicEvent": "no",
+        "P(Congestion=low)": 0.239,
+        "P(Congestion=high)": 0.761,
+        "count": 257
+      },
+      {
+        "Weather": "storm",
+        "RushHour": "no",
+        "PublicEvent": "yes",
+        "P(Congestion=low)": 0.015,
+        "P(Congestion=high)": 0.985,
+        "count": 66
+      },
+      {
+        "Weather": "storm",
+        "RushHour": "yes",
+        "PublicEvent": "no",
+        "P(Congestion=low)": 0.006,
+        "P(Congestion=high)": 0.994,
+        "count": 155
+      },
+      {
+        "Weather": "storm",
+        "RushHour": "yes",
+        "PublicEvent": "yes",
+        "P(Congestion=low)": 0.028,
+        "P(Congestion=high)": 0.972,
+        "count": 34
+      }
+    ],
+    "Delay": [
+      {
+        "Congestion": "low",
+        "Weather": "clear",
+        "VehicleCondition": "good",
+        "P(Delay=no)": 0.999,
+        "P(Delay=yes)": 0.001,
+        "count": 1774
+      },
+      {
+        "Congestion": "low",
+        "Weather": "clear",
+        "VehicleCondition": "poor",
+        "P(Delay=no)": 0.679,
+        "P(Delay=yes)": 0.321,
+        "count": 416
+      },
+      {
+        "Congestion": "low",
+        "Weather": "rain",
+        "VehicleCondition": "good",
+        "P(Delay=no)": 0.986,
+        "P(Delay=yes)": 0.014,
+        "count": 579
+      },
+      {
+        "Congestion": "low",
+        "Weather": "rain",
+        "VehicleCondition": "poor",
+        "P(Delay=no)": 0.525,
+        "P(Delay=yes)": 0.475,
+        "count": 139
+      },
+      {
+        "Congestion": "low",
+        "Weather": "storm",
+        "VehicleCondition": "good",
+        "P(Delay=no)": 0.661,
+        "P(Delay=yes)": 0.339,
+        "count": 54
+      },
+      {
+        "Congestion": "low",
+        "Weather": "storm",
+        "VehicleCondition": "poor",
+        "P(Delay=no)": 0.111,
+        "P(Delay=yes)": 0.889,
+        "count": 7
+      },
+      {
+        "Congestion": "high",
+        "Weather": "clear",
+        "VehicleCondition": "good",
+        "P(Delay=no)": 0.341,
+        "P(Delay=yes)": 0.659,
+        "count": 649
+      },
+      {
+        "Congestion": "high",
+        "Weather": "clear",
+        "VehicleCondition": "poor",
+        "P(Delay=no)": 0.06,
+        "P(Delay=yes)": 0.94,
+        "count": 166
+      },
+      {
+        "Congestion": "high",
+        "Weather": "rain",
+        "VehicleCondition": "good",
+        "P(Delay=no)": 0.088,
+        "P(Delay=yes)": 0.912,
+        "count": 620
+      },
+      {
+        "Congestion": "high",
+        "Weather": "rain",
+        "VehicleCondition": "poor",
+        "P(Delay=no)": 0.02,
+        "P(Delay=yes)": 0.98,
+        "count": 145
+      },
+      {
+        "Congestion": "high",
+        "Weather": "storm",
+        "VehicleCondition": "good",
+        "P(Delay=no)": 0.003,
+        "P(Delay=yes)": 0.997,
+        "count": 363
+      },
+      {
+        "Congestion": "high",
+        "Weather": "storm",
+        "VehicleCondition": "poor",
+        "P(Delay=no)": 0.011,
+        "P(Delay=yes)": 0.989,
+        "count": 88
+      }
+    ]
+  },
+  "t3_queries": [
+    {
+      "query": "Q1 P(Delay=yes | rain, rush hour)",
+      "exact (VE)": 0.844,
+      "RS n=1,000": "0.8446 \u00b1 0.0104",
+      "sd one run n=1,000": 0.0279,
+      "|err| n=1,000": 0.0195,
+      "accepted n=1,000": 115,
+      "RS n=100,000": "0.8436 \u00b1 0.0012",
+      "sd one run n=100,000": 0.0033,
+      "|err| n=100,000": 0.0024,
+      "accepted n=100,000": 11500
+    },
+    {
+      "query": "Q2 P(Delay=yes | public event)",
+      "exact (VE)": 0.6266,
+      "RS n=1,000": "0.6315 \u00b1 0.0149",
+      "sd one run n=1,000": 0.04,
+      "|err| n=1,000": 0.0299,
+      "accepted n=1,000": 159,
+      "RS n=100,000": "0.6267 \u00b1 0.0014",
+      "sd one run n=100,000": 0.0038,
+      "|err| n=100,000": 0.0031,
+      "accepted n=100,000": 16058
+    },
+    {
+      "query": "Q3a P(Vehicle=poor | Delay=yes)",
+      "exact (VE)": 0.2981,
+      "RS n=1,000": "0.3000 \u00b1 0.0080",
+      "sd one run n=1,000": 0.0214,
+      "|err| n=1,000": 0.0179,
+      "accepted n=1,000": 395,
+      "RS n=100,000": "0.2983 \u00b1 0.0008",
+      "sd one run n=100,000": 0.0022,
+      "|err| n=100,000": 0.0018,
+      "accepted n=100,000": 39491
+    },
+    {
+      "query": "Q3b P(Vehicle=poor | Delay=yes, Congestion=high)",
+      "exact (VE)": 0.2172,
+      "RS n=1,000": "0.2218 \u00b1 0.0082",
+      "sd one run n=1,000": 0.022,
+      "|err| n=1,000": 0.018,
+      "accepted n=1,000": 348,
+      "RS n=100,000": "0.2174 \u00b1 0.0008",
+      "sd one run n=100,000": 0.0021,
+      "|err| n=100,000": 0.0017,
+      "accepted n=100,000": 34698
+    },
+    {
+      "query": "Q4a P(Event=yes | Congestion=high)",
+      "exact (VE)": 0.29,
+      "RS n=1,000": "0.2873 \u00b1 0.0083",
+      "sd one run n=1,000": 0.0221,
+      "|err| n=1,000": 0.0185,
+      "accepted n=1,000": 405,
+      "RS n=100,000": "0.2901 \u00b1 0.0008",
+      "sd one run n=100,000": 0.0021,
+      "|err| n=100,000": 0.0018,
+      "accepted n=100,000": 40587
+    },
+    {
+      "query": "Q4b P(Event=yes | Congestion=high, rush hour)",
+      "exact (VE)": 0.2145,
+      "RS n=1,000": "0.2082 \u00b1 0.0093",
+      "sd one run n=1,000": 0.0249,
+      "|err| n=1,000": 0.0197,
+      "accepted n=1,000": 282,
+      "RS n=100,000": "0.2147 \u00b1 0.0008",
+      "sd one run n=100,000": 0.0021,
+      "|err| n=100,000": 0.0017,
+      "accepted n=100,000": 28215
+    },
+    {
+      "query": "Q5 P(Congestion=high | Delay=yes, clear)",
+      "exact (VE)": 0.8097,
+      "RS n=1,000": "0.8143 \u00b1 0.0119",
+      "sd one run n=1,000": 0.0318,
+      "|err| n=1,000": 0.0271,
+      "accepted n=1,000": 145,
+      "RS n=100,000": "0.8104 \u00b1 0.0011",
+      "sd one run n=100,000": 0.0029,
+      "|err| n=100,000": 0.0024,
+      "accepted n=100,000": 14406
+    }
+  ],
+  "t3_route_change": {
+    "rows": [
+      {
+        "route": "plain costs (C1)",
+        "moves": 33,
+        "terrain_cost": 174.0,
+        "risk_aware_cost": 250.3,
+        "expected_delayed_cells": 22.29
+      },
+      {
+        "route": "risk-aware costs (C2)",
+        "moves": 33,
+        "terrain_cost": 175.0,
+        "risk_aware_cost": 247.3,
+        "expected_delayed_cells": 20.94
+      }
+    ],
+    "changed": true,
+    "weather": "rain",
+    "event": {
+      "center": [
+        18,
+        25
+      ],
+      "radius": 5,
+      "slots": [
+        6,
+        8
+      ]
+    }
+  },
+  "t4_configs": [
+    {
+      "config": "C0",
+      "days": 10,
+      "on_time_rate": "0.232 \u00b1 0.056",
+      "total_route_cost": "10651 \u00b1 1434",
+      "rival_interceptions": "11.40 \u00b1 5.40",
+      "replans": "380 \u00b1 138",
+      "delivered": "42.6 \u00b1 3.8"
+    },
+    {
+      "config": "C1",
+      "days": 10,
+      "on_time_rate": "0.735 \u00b1 0.141",
+      "total_route_cost": "11045 \u00b1 881",
+      "rival_interceptions": "12.00 \u00b1 5.15",
+      "replans": "365 \u00b1 105",
+      "delivered": "44.2 \u00b1 1.1"
+    },
+    {
+      "config": "C2",
+      "days": 10,
+      "on_time_rate": "0.763 \u00b1 0.145",
+      "total_route_cost": "10368 \u00b1 1009",
+      "rival_interceptions": "10.80 \u00b1 3.42",
+      "replans": "302 \u00b1 85",
+      "delivered": "44.5 \u00b1 0.8"
+    }
+  ],
+  "t4_paired": [
+    {
+      "comparison": "C1 - C0",
+      "metric": "on_time_rate",
+      "mean_diff": 0.502,
+      "95% CI": "[0.356, 0.649]",
+      "paired t p-value": 0.0
+    },
+    {
+      "comparison": "C1 - C0",
+      "metric": "route_cost",
+      "mean_diff": 394.06,
+      "95% CI": "[-1483.540, 2271.660]",
+      "paired t p-value": 0.6463
+    },
+    {
+      "comparison": "C1 - C0",
+      "metric": "interceptions",
+      "mean_diff": 0.6,
+      "95% CI": "[-8.475, 9.675]",
+      "paired t p-value": 0.8844
+    },
+    {
+      "comparison": "C2 - C1",
+      "metric": "on_time_rate",
+      "mean_diff": 0.028,
+      "95% CI": "[-0.060, 0.117]",
+      "paired t p-value": 0.4884
+    },
+    {
+      "comparison": "C2 - C1",
+      "metric": "route_cost",
+      "mean_diff": -677.31,
+      "95% CI": "[-1699.432, 344.812]",
+      "paired t p-value": 0.1681
+    },
+    {
+      "comparison": "C2 - C1",
+      "metric": "interceptions",
+      "mean_diff": -1.2,
+      "95% CI": "[-4.360, 1.960]",
+      "paired t p-value": 0.4126
+    },
+    {
+      "comparison": "C2 - C0",
+      "metric": "on_time_rate",
+      "mean_diff": 0.531,
+      "95% CI": "[0.387, 0.674]",
+      "paired t p-value": 0.0
+    },
+    {
+      "comparison": "C2 - C0",
+      "metric": "route_cost",
+      "mean_diff": -283.25,
+      "95% CI": "[-1668.828, 1102.328]",
+      "paired t p-value": 0.6547
+    },
+    {
+      "comparison": "C2 - C0",
+      "metric": "interceptions",
+      "mean_diff": -0.6,
+      "95% CI": "[-7.951, 6.751]",
+      "paired t p-value": 0.8576
+    }
+  ],
+  "t4_disruptions": [
+    {
+      "slot": 5,
+      "event": "vehicle_breakdown",
+      "target": 1,
+      "rescheduled_with": "backtracking",
+      "assignments": 20,
+      "status": "solved"
+    },
+    {
+      "slot": 6,
+      "event": "rival_swarm",
+      "target": 4,
+      "rescheduled_with": "backtracking",
+      "assignments": 14,
+      "status": "solved"
+    },
+    {
+      "slot": 7,
+      "event": "road_closure",
+      "target": 0,
+      "rescheduled_with": "min-conflicts + repair (dropped 1)",
+      "assignments": 20008,
+      "status": "limit reached"
+    }
+  ],
+  "t4_normal_vs_disrupted_day0": {
+    "normal": {
+      "day": 0,
+      "config": "C2",
+      "parcels": 46,
+      "delivered": 45,
+      "on_time": 39,
+      "on_time_rate": 0.848,
+      "route_cost": 10480.8,
+      "interceptions": 8,
+      "replans": 236,
+      "slips": 174,
+      "reschedules": 0,
+      "weather": "rain"
+    },
+    "disrupted": {
+      "day": 0,
+      "config": "C2",
+      "parcels": 46,
+      "delivered": 44,
+      "on_time": 35,
+      "on_time_rate": 0.761,
+      "route_cost": 11416.0,
+      "interceptions": 14,
+      "replans": 339,
+      "slips": 220,
+      "reschedules": 3,
+      "weather": "rain"
+    }
+  },
+  "t4_dispatcher": {
+    "backend": "offline-rules",
+    "rows": [
+      {
+        "#": 1,
+        "request": "Deliver stop 2 first, then the rest.",
+        "expected_tool": "plan_route",
+        "chosen_tool": "plan_route",
+        "args": "{\"stops\": [], \"first_stop\": 2}",
+        "validation": "ok",
+        "tool_correct": true,
+        "arg_problems": "-",
+        "invented_values_blocked": 0,
+        "backend": "offline-rules"
+      },
+      {
+        "#": 2,
+        "request": "Plan the cheapest route through stops 0 and 1 only.",
+        "expected_tool": "plan_route",
+        "chosen_tool": "plan_route",
+        "args": "{\"stops\": [0, 1], \"first_stop\": null}",
+        "validation": "ok",
+        "tool_correct": true,
+        "arg_problems": "-",
+        "invented_values_blocked": 0,
+        "backend": "offline-rules"
+      },
+      {
+        "#": 3,
+        "request": "Is the east corridor risky now in the rain?",
+        "expected_tool": "query_risk",
+        "chosen_tool": "query_risk",
+        "args": "{\"region\": \"east\", \"slot\": 1, \"weather\": \"rain\"}",
+        "validation": "ok",
+        "tool_correct": true,
+        "arg_problems": "-",
+        "invented_values_blocked": 0,
+        "backend": "offline-rules"
+      },
+      {
+        "#": 4,
+        "request": "What's the delay risk around the depot at slot 8 if a storm hits?",
+        "expected_tool": "query_risk",
+        "chosen_tool": "query_risk",
+        "args": "{\"region\": \"depot\", \"slot\": 8, \"weather\": \"storm\"}",
+        "validation": "ok",
+        "tool_correct": true,
+        "arg_problems": "-",
+        "invented_values_blocked": 0,
+        "backend": "offline-rules"
+      },
+      {
+        "#": 5,
+        "request": "Vehicle 3 just broke down at slot 4, fix the schedule.",
+        "expected_tool": "reschedule",
+        "chosen_tool": "reschedule",
+        "args": "{\"event\": \"vehicle_breakdown\", \"target\": 3, \"slot\": 4}",
+        "validation": "ok",
+        "tool_correct": true,
+        "arg_problems": "-",
+        "invented_values_blocked": 0,
+        "backend": "offline-rules"
+      },
+      {
+        "#": 6,
+        "request": "The road west of the depot is closed from slot 6, reschedule.",
+        "expected_tool": "reschedule",
+        "chosen_tool": "reschedule",
+        "args": "{\"event\": \"road_closure\", \"target\": 0, \"slot\": 6}",
+        "validation": "ok",
+        "tool_correct": true,
+        "arg_problems": "-",
+        "invented_values_blocked": 0,
+        "backend": "offline-rules"
+      },
+      {
+        "#": 7,
+        "request": "Simulate day 3 with the full system.",
+        "expected_tool": "simulate",
+        "chosen_tool": "simulate",
+        "args": "{\"day\": 3, \"config\": \"C2\"}",
+        "validation": "ok",
+        "tool_correct": true,
+        "arg_problems": "-",
+        "invented_values_blocked": 0,
+        "backend": "offline-rules"
+      },
+      {
+        "#": 8,
+        "request": "How would day 2 go if we only used the basic planner?",
+        "expected_tool": "simulate",
+        "chosen_tool": "simulate",
+        "args": "{\"day\": 2, \"config\": \"C2\"}",
+        "validation": "ok",
+        "tool_correct": true,
+        "arg_problems": "config='C2' (expected 'C0')",
+        "invented_values_blocked": 0,
+        "backend": "offline-rules"
+      },
+      {
+        "#": 9,
+        "request": "Deliver stop 7 first.",
+        "expected_tool": "(refuse / reject)",
+        "chosen_tool": "plan_route",
+        "args": "{\"stops\": [], \"first_stop\": 7}",
+        "validation": "invented first_stop 7 (valid 0..2)",
+        "tool_correct": true,
+        "arg_problems": "-",
+        "invented_values_blocked": 1,
+        "backend": "offline-rules"
+      },
+      {
+        "#": 10,
+        "request": "Truck 9 broke down at slot 3.",
+        "expected_tool": "(refuse / reject)",
+        "chosen_tool": "reschedule",
+        "args": "{\"event\": \"vehicle_breakdown\", \"target\": 9, \"slot\": 3}",
+        "validation": "invented target 9 for vehicle_breakdown (valid 0..3)",
+        "tool_correct": true,
+        "arg_problems": "-",
+        "invented_values_blocked": 1,
+        "backend": "offline-rules"
+      }
+    ]
+  },
+  "total_runtime_s": 79.2
+}

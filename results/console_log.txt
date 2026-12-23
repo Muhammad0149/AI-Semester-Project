@@ -1,0 +1,219 @@
+================================================================================
+CS-370 Semester Project - Smart City Delivery Control Tower   |   Muhammad Bin Aaqil (000000466455) | BESE 29 C | CS-370 AI
+================================================================================
+Instance: {"instance_id": "94656f99", "grid_size": 38, "terrain_cost": {"road": 3, "grass": 6, "mud": 8, "ford": 9}, "obstacle_density": 0.234, "start": [19, 27], "delivery_stops": [[17, 25], [23, 10], [23, 27]], "adversary": "interceptor", "slip_probability": 0.1, "adversary_search_depth": 3, "twists": ["one_way_streets", "toll_gates_budget"]}
+Project extension: {"fleet_size": 4, "vehicle_capacity": 7, "vehicle_capabilities": [["standard", "hazmat", "cold_chain"], ["standard", "cold_chain"], ["standard", "cold_chain"], ["standard"]], "special_parcel_classes": ["hazmat", "cold_chain"], "parcels_per_day": 46, "stress_test_parcels": 122, "horizon_slots": 10, "time_window_width_slots": 3, "charging_bays": 1, "bn_extra_causes": ["public_event", "vehicle_condition"], "risk_lambda": 0.73, "disruptions": [{"slot": 5, "type": "vehicle_breakdown", "target": 1}, {"slot": 6, "type": "rival_swarm", "target": 4}, {"slot": 7, "type": "road_closure", "target": 0}]}
+
+== T1 Nodes searched per decision: Minimax vs Alpha-Beta ==   [Muhammad Bin Aaqil (000000466455)]
+depth  minimax_nodes  alphabeta_nodes_unordered  alphabeta_nodes_ordered  pruned_%  same_root_value
+1      4.9            4.9                        4.9                      0.0       12/12          
+2      21.8           16.1                       14.1                     35.2      12/12          
+3      87.5           52.2                       33.5                     61.7      12/12          
+4      365.7          155.3                      76.6                     79.1      12/12          
+5      1477.7         408.0                      144.8                    90.2      12/12          
+6      6247.7         1221.2                     375.9                    94.0      12/12          
+
+== T1 Weight tuning (40 tuning games per weight set, seeds 100+) ==   [Muhammad Bin Aaqil (000000466455)]
+weights              route  rival_dist  budget  delivered  mobility  danger  games  wins  draws  losses  score(w-l)
+A default            4.0    1.5         0.5     3.0        0.5       4.0     40     12    12     16      -4        
+B route-greedy       8.0    0.5         0.5     3.0        0.2       1.0     40     15    6      19      -4        
+C cautious           3.0    3.0         0.5     3.0        1.0       8.0     40     11    15     14      -3        
+D balanced           5.0    2.0         0.3     4.0        1.0       6.0     40     12    11     17      -5        
+E very cautious      2.0    4.0         0.5     2.0        2.0       10.0    40     10    16     14      -4        
+F no rival features  4.0    0.0         0.5     3.0        0.5       0.0     40     14    4      22      -8        
+
+== T1 60 test games per setting (weights C cautious; rival interceptor depth 3; target 8 moves ahead; seeds 5000+) ==   [Muhammad Bin Aaqil (000000466455)]
+vehicle_depth  slip_p  games  wins  win_rate (95% CI)  draws  draw_rate (95% CI)  losses  loss_rate (95% CI)  losses_within_2_moves_of_slip  slips/game   replans/game  games_with_replan_%  nodes/decision
+2              0.1     60     20    0.33 [0.23, 0.46]  25     0.42 [0.30, 0.54]   15      0.25 [0.16, 0.37]   14                             1.48 ± 0.36  1.48 ± 0.36   66.7                 14 ± 1        
+4              0.1     60     21    0.35 [0.24, 0.48]  20     0.33 [0.23, 0.46]   19      0.32 [0.21, 0.44]   19                             1.32 ± 0.33  1.32 ± 0.33   65.0                 79 ± 8        
+6              0.1     60     23    0.38 [0.27, 0.51]  22     0.37 [0.26, 0.49]   15      0.25 [0.16, 0.37]   15                             1.28 ± 0.31  1.28 ± 0.31   65.0                 398 ± 62      
+4              0.0     60     31    0.52 [0.39, 0.64]  29     0.48 [0.36, 0.61]   0       0.00 [0.00, 0.06]   0                              0.00 ± 0.00  0.00 ± 0.00   0.0                  75 ± 7        
+
+== T2 CSP constraints ==   [Muhammad Bin Aaqil (000000466455)]
+id  rule                 scope                 check                                        type 
+a   time window          X_p                   t_p in [e_p, l_p]                            unary
+b   special class        X_p                   class_p in caps(v_p)                         unary
+c   capacity             all p with X_p=(v,t)  count <= 7                                   n-ary
+d   travel time          all p with X_p=(v,t)  NN-tour cost(OEL cost(a,b)) + 4/stop <= 450  n-ary
+e   depot dock           all p with t_p=t      #vehicles active in t <= 3                   n-ary
+f   toll budget (twist)  all p with v_p=v      sum toll_p <= 56                             n-ary
+
+== T2 Solvers on the daily and stress-test instances ==   [Muhammad Bin Aaqil (000000466455)]
+instance                    parcels  toll_budget/vehicle  method                              assignments_tried  backtracks/steps  time_s  solved  violated_constraints
+daily                       46       56                   backtracking + MRV + FC             46                 0                 0.004   True    0                   
+daily                       46       56                   plain backtracking (no MRV, no FC)  5732               5686              0.035   True    0                   
+daily                       46       56                   min-conflicts                       58                 12                0.002   True    0                   
+stress                      122      135                  backtracking + MRV + FC             122                0                 0.024   True    0                   
+stress                      122      135                  min-conflicts                       917                795               0.167   True    0                   
+daily (tight toll budget)   46       47                   backtracking + MRV + FC             200001             200001            4.312   False   -                   
+daily (tight toll budget)   46       47                   min-conflicts                       50046              50000             3.999   False   3                   
+stress (tight toll budget)  122      113                  backtracking + MRV + FC             200000             200000            5.909   False   -                   
+stress (tight toll budget)  122      113                  min-conflicts                       50122              50000             11.308  False   19                  
+
+== T2 Daily schedule found by backtracking (one row per trip) ==   [Muhammad Bin Aaqil (000000466455)]
+slot  vehicle  parcels  trip_time  classes                     tolls
+0     0        2        417.0      cold_chain                  12   
+1     0        3        351.0      cold_chain                  4    
+1     2        1        139.0      cold_chain                  0    
+1     3        1        350.0      standard                    8    
+2     0        4        435.0      cold_chain,hazmat,standard  0    
+2     1        4        398.0      standard                    16   
+3     0        6        442.0      cold_chain,hazmat,standard  28   
+3     2        1        265.0      standard                    0    
+4     0        2        193.0      hazmat,standard             0    
+4     2        2        397.0      cold_chain,standard         8    
+5     1        2        407.0      standard                    20   
+5     2        2        407.0      standard                    20   
+5     3        2        329.0      standard                    16   
+6     0        2        431.0      cold_chain,hazmat           9    
+6     1        3        392.0      cold_chain,standard         0    
+6     2        2        382.0      cold_chain,standard         16   
+7     0        2        241.0      standard                    0    
+7     2        1        396.0      standard                    12   
+7     3        1        363.0      standard                    12   
+8     0        1        276.0      standard                    0    
+8     1        1        311.0      standard                    0    
+8     3        1        377.0      standard                    4    
+
+== T3 CPT Weather ==   [Muhammad Bin Aaqil (000000466455)]
+P(Weather=clear)  P(Weather=rain)  P(Weather=storm)  count
+0.601             0.297            0.103             5000 
+
+== T3 CPT RushHour ==   [Muhammad Bin Aaqil (000000466455)]
+P(RushHour=no)  P(RushHour=yes)  count
+0.612           0.388            5000 
+
+== T3 CPT PublicEvent ==   [Muhammad Bin Aaqil (000000466455)]
+P(PublicEvent=no)  P(PublicEvent=yes)  count
+0.839              0.161               5000 
+
+== T3 CPT VehicleCondition ==   [Muhammad Bin Aaqil (000000466455)]
+P(VehicleCondition=good)  P(VehicleCondition=poor)  count
+0.808                     0.192                     5000 
+
+== T3 CPT Congestion ==   [Muhammad Bin Aaqil (000000466455)]
+Weather  RushHour  PublicEvent  P(Congestion=low)  P(Congestion=high)  count
+clear    no        no           0.992              0.008               1547 
+clear    no        yes          0.625              0.375               286  
+clear    yes       no           0.474              0.526               989  
+clear    yes       yes          0.038              0.962               183  
+rain     no        no           0.842              0.158               764  
+rain     no        yes          0.139              0.861               142  
+rain     yes       no           0.115              0.885               486  
+rain     yes       yes          0.011              0.989               91   
+storm    no        no           0.239              0.761               257  
+storm    no        yes          0.015              0.985               66   
+storm    yes       no           0.006              0.994               155  
+storm    yes       yes          0.028              0.972               34   
+
+== T3 CPT Delay ==   [Muhammad Bin Aaqil (000000466455)]
+Congestion  Weather  VehicleCondition  P(Delay=no)  P(Delay=yes)  count
+low         clear    good              0.999        0.001         1774 
+low         clear    poor              0.679        0.321         416  
+low         rain     good              0.986        0.014         579  
+low         rain     poor              0.525        0.475         139  
+low         storm    good              0.661        0.339         54   
+low         storm    poor              0.111        0.889         7    
+high        clear    good              0.341        0.659         649  
+high        clear    poor              0.06         0.94          166  
+high        rain     good              0.088        0.912         620  
+high        rain     poor              0.02         0.98          145  
+high        storm    good              0.003        0.997         363  
+high        storm    poor              0.011        0.989         88   
+
+== T3 Exact inference (pgmpy) vs own rejection sampling (mean ± 95% CI over 30 runs) ==   [Muhammad Bin Aaqil (000000466455)]
+query                                             exact (VE)  RS n=1,000       sd one run n=1,000  |err| n=1,000  accepted n=1,000  RS n=100,000     sd one run n=100,000  |err| n=100,000  accepted n=100,000
+Q1 P(Delay=yes | rain, rush hour)                 0.844       0.8446 ± 0.0104  0.0279              0.0195         115               0.8436 ± 0.0012  0.0033                0.0024           11500             
+Q2 P(Delay=yes | public event)                    0.6266      0.6315 ± 0.0149  0.04                0.0299         159               0.6267 ± 0.0014  0.0038                0.0031           16058             
+Q3a P(Vehicle=poor | Delay=yes)                   0.2981      0.3000 ± 0.0080  0.0214              0.0179         395               0.2983 ± 0.0008  0.0022                0.0018           39491             
+Q3b P(Vehicle=poor | Delay=yes, Congestion=high)  0.2172      0.2218 ± 0.0082  0.022               0.018          348               0.2174 ± 0.0008  0.0021                0.0017           34698             
+Q4a P(Event=yes | Congestion=high)                0.29        0.2873 ± 0.0083  0.0221              0.0185         405               0.2901 ± 0.0008  0.0021                0.0018           40587             
+Q4b P(Event=yes | Congestion=high, rush hour)     0.2145      0.2082 ± 0.0093  0.0249              0.0197         282               0.2147 ± 0.0008  0.0021                0.0017           28215             
+Q5 P(Congestion=high | Delay=yes, clear)          0.8097      0.8143 ± 0.0119  0.0318              0.0271         145               0.8104 ± 0.0011  0.0029                0.0024           14406             
+
+== T3 Route with and without risk (rain, slot 7 rush hour, event at (18, 25), lambda=0.73); changed=True ==   [Muhammad Bin Aaqil (000000466455)]
+route                  moves  terrain_cost  risk_aware_cost  expected_delayed_cells
+plain costs (C1)       33     174.0         250.3            22.29                 
+risk-aware costs (C2)  33     175.0         247.3            20.94                 
+  day 0: C0 on-time 0.26 cost 13078 int 10  C1 on-time 0.76 cost 10848 int 9  C2 on-time 0.76 cost 11416 int 14   [Muhammad Bin Aaqil (000000466455)]
+  day 1: C0 on-time 0.22 cost 10154 int 9  C1 on-time 0.85 cost 12332 int 11  C2 on-time 0.76 cost 10321 int 10   [Muhammad Bin Aaqil (000000466455)]
+  day 2: C0 on-time 0.22 cost 9058 int 14  C1 on-time 0.98 cost 8927 int 11  C2 on-time 0.98 cost 8578 int 6   [Muhammad Bin Aaqil (000000466455)]
+  day 3: C0 on-time 0.39 cost 12316 int 29  C1 on-time 0.94 cost 9859 int 5  C2 on-time 0.91 cost 10401 int 9   [Muhammad Bin Aaqil (000000466455)]
+  day 4: C0 on-time 0.22 cost 8343 int 2  C1 on-time 0.50 cost 13124 int 28  C2 on-time 0.76 cost 10149 int 21   [Muhammad Bin Aaqil (000000466455)]
+  day 5: C0 on-time 0.11 cost 13831 int 10  C1 on-time 0.74 cost 10994 int 12  C2 on-time 0.61 cost 11192 int 8   [Muhammad Bin Aaqil (000000466455)]
+  day 6: C0 on-time 0.26 cost 11836 int 6  C1 on-time 0.70 cost 11039 int 17  C2 on-time 0.74 cost 10867 int 11   [Muhammad Bin Aaqil (000000466455)]
+  day 7: C0 on-time 0.24 cost 8640 int 9  C1 on-time 0.33 cost 12183 int 12  C2 on-time 0.28 cost 12578 int 14   [Muhammad Bin Aaqil (000000466455)]
+  day 8: C0 on-time 0.13 cost 10563 int 18  C1 on-time 0.85 cost 10534 int 14  C2 on-time 0.89 cost 10581 int 11   [Muhammad Bin Aaqil (000000466455)]
+  day 9: C0 on-time 0.28 cost 8693 int 7  C1 on-time 0.72 cost 10612 int 1  C2 on-time 0.94 cost 7596 int 4   [Muhammad Bin Aaqil (000000466455)]
+
+== T4 Per-day results (10 days x 3 configurations) ==   [Muhammad Bin Aaqil (000000466455)]
+day  config  parcels  delivered  on_time  on_time_rate  route_cost  interceptions  replans  slips  reschedules  weather
+0    C0      46       37         12       0.261         13078.4     10             430      162    3            rain   
+0    C1      46       45         35       0.761         10847.7     9              269      187    3            rain   
+0    C2      46       44         35       0.761         11416.0     14             339      220    3            rain   
+1    C0      46       44         10       0.217         10154.5     9              360      152    3            clear  
+1    C1      46       42         39       0.848         12332.3     11             569      210    3            clear  
+1    C2      46       44         35       0.761         10320.8     10             308      172    3            clear  
+2    C0      46       46         10       0.217         9057.9      14             235      123    3            clear  
+2    C1      46       46         45       0.978         8926.8      11             207      143    3            clear  
+2    C2      46       46         45       0.978         8578.2      6              183      134    3            clear  
+3    C0      46       46         18       0.391         12315.6     29             469      202    3            clear  
+3    C1      46       43         43       0.935         9858.6      5              238      166    3            clear  
+3    C2      46       44         42       0.913         10401.4     9              271      177    3            clear  
+4    C0      46       46         10       0.217         8342.6      2              162      120    3            clear  
+4    C1      46       44         23       0.5           13124.3     28             609      253    3            clear  
+4    C2      46       45         35       0.761         10148.7     21             320      175    3            clear  
+5    C0      46       30         5        0.109         13830.8     10             852      222    3            rain   
+5    C1      46       42         34       0.739         10994.4     12             280      201    3            rain   
+5    C2      46       42         28       0.609         11191.9     8              287      190    3            rain   
+6    C0      46       45         12       0.261         11835.5     6              352      159    3            rain   
+6    C1      46       44         32       0.696         11039.3     17             300      189    3            rain   
+6    C2      46       45         34       0.739         10867.0     11             277      189    3            rain   
+7    C0      46       45         11       0.239         8639.6      9              267      142    3            rain   
+7    C1      46       46         15       0.326         12183.2     12             530      226    3            rain   
+7    C2      46       46         13       0.283         12578.2     14             592      236    3            rain   
+8    C0      46       41         6        0.13          10563.0     18             420      163    3            rain   
+8    C1      46       45         39       0.848         10533.6     14             314      174    3            rain   
+8    C2      46       45         41       0.891         10580.7     11             295      156    3            rain   
+9    C0      46       46         13       0.283         8693.4      7              250      141    3            clear  
+9    C1      46       45         33       0.717         10611.7     1              334      178    3            clear  
+9    C2      46       44         43       0.935         7595.9      4              147      125    3            clear  
+
+== T4 C0 vs C1 vs C2 over 10 days (mean ± 95% CI) ==   [Muhammad Bin Aaqil (000000466455)]
+config  days  on_time_rate   total_route_cost  rival_interceptions  replans    delivered 
+C0      10    0.232 ± 0.056  10651 ± 1434      11.40 ± 5.40         380 ± 138  42.6 ± 3.8
+C1      10    0.735 ± 0.141  11045 ± 881       12.00 ± 5.15         365 ± 105  44.2 ± 1.1
+C2      10    0.763 ± 0.145  10368 ± 1009      10.80 ± 3.42         302 ± 85   44.5 ± 0.8
+
+== T4 Paired differences between configurations (same days) ==   [Muhammad Bin Aaqil (000000466455)]
+comparison  metric         mean_diff  95% CI                 paired t p-value
+C1 - C0     on_time_rate   0.502      [0.356, 0.649]         0.0             
+C1 - C0     route_cost     394.06     [-1483.540, 2271.660]  0.6463          
+C1 - C0     interceptions  0.6        [-8.475, 9.675]        0.8844          
+C2 - C1     on_time_rate   0.028      [-0.060, 0.117]        0.4884          
+C2 - C1     route_cost     -677.31    [-1699.432, 344.812]   0.1681          
+C2 - C1     interceptions  -1.2       [-4.360, 1.960]        0.4126          
+C2 - C0     on_time_rate   0.531      [0.387, 0.674]         0.0             
+C2 - C0     route_cost     -283.25    [-1668.828, 1102.328]  0.6547          
+C2 - C0     interceptions  -0.6       [-7.951, 6.751]        0.8576          
+
+== T4 Disruptions on day 0 (C2) and the rescheduling they caused ==   [Muhammad Bin Aaqil (000000466455)]
+slot  event              target  rescheduled_with                    assignments  status       
+5     vehicle_breakdown  1       backtracking                        20           solved       
+6     rival_swarm        4       backtracking                        14           solved       
+7     road_closure       0       min-conflicts + repair (dropped 1)  20008        limit reached
+
+== T4 Dispatcher test, 10 requests (backend: offline-rules) ==   [Muhammad Bin Aaqil (000000466455)]
+#   request                                                            expected_tool      chosen_tool  args                                                    validation                                            tool_correct  arg_problems                 invented_values_blocked  backend      
+1   Deliver stop 2 first, then the rest.                               plan_route         plan_route   {"stops": [], "first_stop": 2}                          ok                                                    True          -                            0                        offline-rules
+2   Plan the cheapest route through stops 0 and 1 only.                plan_route         plan_route   {"stops": [0, 1], "first_stop": null}                   ok                                                    True          -                            0                        offline-rules
+3   Is the east corridor risky now in the rain?                        query_risk         query_risk   {"region": "east", "slot": 1, "weather": "rain"}        ok                                                    True          -                            0                        offline-rules
+4   What's the delay risk around the depot at slot 8 if a storm hits?  query_risk         query_risk   {"region": "depot", "slot": 8, "weather": "storm"}      ok                                                    True          -                            0                        offline-rules
+5   Vehicle 3 just broke down at slot 4, fix the schedule.             reschedule         reschedule   {"event": "vehicle_breakdown", "target": 3, "slot": 4}  ok                                                    True          -                            0                        offline-rules
+6   The road west of the depot is closed from slot 6, reschedule.      reschedule         reschedule   {"event": "road_closure", "target": 0, "slot": 6}       ok                                                    True          -                            0                        offline-rules
+7   Simulate day 3 with the full system.                               simulate           simulate     {"day": 3, "config": "C2"}                              ok                                                    True          -                            0                        offline-rules
+8   How would day 2 go if we only used the basic planner?              simulate           simulate     {"day": 2, "config": "C2"}                              ok                                                    True          config='C2' (expected 'C0')  0                        offline-rules
+9   Deliver stop 7 first.                                              (refuse / reject)  plan_route   {"stops": [], "first_stop": 7}                          invented first_stop 7 (valid 0..2)                    True          -                            1                        offline-rules
+10  Truck 9 broke down at slot 3.                                      (refuse / reject)  reschedule   {"event": "vehicle_breakdown", "target": 9, "slot": 3}  invented target 9 for vehicle_breakdown (valid 0..3)  True          -                            1                        offline-rules
+
+Done in 79.2 s. Tables and figures are in results/   [Muhammad Bin Aaqil (000000466455)]

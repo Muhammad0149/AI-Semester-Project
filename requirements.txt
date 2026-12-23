@@ -1,0 +1,8 @@
+numpy>=2.0
+scipy>=1.11
+matplotlib>=3.8
+pgmpy>=1.0
+pandas>=2.0
+pillow>=10.0      # dashboard screenshot only
+# anthropic>=0.70  # optional: Claude backend for the dispatcher (--llm claude)
+# python-docx>=1.1   # optional: rebuild the report (report/make_report.py)

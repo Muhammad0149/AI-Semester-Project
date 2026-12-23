@@ -1,0 +1,254 @@
+{
+  "stamp": "Muhammad Bin Aaqil (000000466455) | BESE 29 C | CS-370 AI",
+  "backend": "offline-rules",
+  "log": [
+    {
+      "request": "Deliver stop 2 first, then the rest.",
+      "calls": [
+        {
+          "tool": "plan_route",
+          "args": {
+            "stops": [],
+            "first_stop": 2
+          },
+          "issues": [],
+          "result": {
+            "stop_order": [
+              2,
+              0,
+              1
+            ],
+            "moves": 37,
+            "cost": 235.4
+          }
+        }
+      ],
+      "answer": "{\"stop_order\": [2, 0, 1], \"moves\": 37, \"cost\": 235.4}",
+      "note": ""
+    },
+    {
+      "request": "Plan the cheapest route through stops 0 and 1 only.",
+      "calls": [
+        {
+          "tool": "plan_route",
+          "args": {
+            "stops": [
+              0,
+              1
+            ],
+            "first_stop": null
+          },
+          "issues": [],
+          "result": {
+            "stop_order": [
+              0,
+              1
+            ],
+            "moves": 25,
+            "cost": 166.1
+          }
+        }
+      ],
+      "answer": "{\"stop_order\": [0, 1], \"moves\": 25, \"cost\": 166.1}",
+      "note": ""
+    },
+    {
+      "request": "Is the east corridor risky now in the rain?",
+      "calls": [
+        {
+          "tool": "query_risk",
+          "args": {
+            "region": "east",
+            "slot": 1,
+            "weather": "rain"
+          },
+          "issues": [],
+          "result": {
+            "region": "east",
+            "slot": 1,
+            "weather": "rain",
+            "mean_p_delay": 0.539,
+            "max_p_delay": 0.83,
+            "risk_factor": 1.393
+          }
+        }
+      ],
+      "answer": "{\"region\": \"east\", \"slot\": 1, \"weather\": \"rain\", \"mean_p_delay\": 0.539, \"max_p_delay\": 0.83, \"risk_factor\": 1.393}",
+      "note": ""
+    },
+    {
+      "request": "What's the delay risk around the depot at slot 8 if a storm hits?",
+      "calls": [
+        {
+          "tool": "query_risk",
+          "args": {
+            "region": "depot",
+            "slot": 8,
+            "weather": "storm"
+          },
+          "issues": [],
+          "result": {
+            "region": "depot",
+            "slot": 8,
+            "weather": "storm",
+            "mean_p_delay": 0.915,
+            "max_p_delay": 0.992,
+            "risk_factor": 1.668
+          }
+        }
+      ],
+      "answer": "{\"region\": \"depot\", \"slot\": 8, \"weather\": \"storm\", \"mean_p_delay\": 0.915, \"max_p_delay\": 0.992, \"risk_factor\": 1.668}",
+      "note": ""
+    },
+    {
+      "request": "Vehicle 3 just broke down at slot 4, fix the schedule.",
+      "calls": [
+        {
+          "tool": "reschedule",
+          "args": {
+            "event": "vehicle_breakdown",
+            "target": 3,
+            "slot": 4
+          },
+          "issues": [],
+          "result": {
+            "event": "vehicle_breakdown",
+            "target": 3,
+            "slot": 4,
+            "method": "backtracking",
+            "assignments_tried": 24,
+            "solver_status": "solved",
+            "trips_before": 22,
+            "trips_after": 12,
+            "parcels_rescheduled": 24,
+            "parcels_dropped": 0,
+            "time_s": 0.001,
+            "vehicles_in_use": [
+              0,
+              1,
+              2
+            ]
+          }
+        }
+      ],
+      "answer": "{\"event\": \"vehicle_breakdown\", \"target\": 3, \"slot\": 4, \"method\": \"backtracking\", \"assignments_tried\": 24, \"solver_status\": \"solved\", \"trips_before\": 22, \"trips_after\": 12, \"parcels_rescheduled\": 24, \"parcels_dropped\": 0, \"time_s\": 0.001, \"vehicles_in_use\": [0, 1, 2]}",
+      "note": ""
+    },
+    {
+      "request": "The road west of the depot is closed from slot 6, reschedule.",
+      "calls": [
+        {
+          "tool": "reschedule",
+          "args": {
+            "event": "road_closure",
+            "target": 0,
+            "slot": 6
+          },
+          "issues": [],
+          "result": {
+            "event": "road_closure",
+            "target": 0,
+            "slot": 6,
+            "method": "min-conflicts + repair (dropped 1)",
+            "assignments_tried": 20014,
+            "solver_status": "limit reached",
+            "trips_before": 22,
+            "trips_after": 11,
+            "parcels_rescheduled": 13,
+            "parcels_dropped": 1,
+            "time_s": 0.818,
+            "vehicles_in_use": [
+              0,
+              1,
+              2,
+              3
+            ]
+          }
+        }
+      ],
+      "answer": "{\"event\": \"road_closure\", \"target\": 0, \"slot\": 6, \"method\": \"min-conflicts + repair (dropped 1)\", \"assignments_tried\": 20014, \"solver_status\": \"limit reached\", \"trips_before\": 22, \"trips_after\": 11, \"parcels_rescheduled\": 13, \"parcels_dropped\": 1, \"time_s\": 0.818, \"vehicles_in_use\": [0, 1, 2, 3]}",
+      "note": ""
+    },
+    {
+      "request": "Simulate day 3 with the full system.",
+      "calls": [
+        {
+          "tool": "simulate",
+          "args": {
+            "day": 3,
+            "config": "C2"
+          },
+          "issues": [],
+          "result": {
+            "day": 3,
+            "config": "C2",
+            "on_time_rate": 0.913,
+            "route_cost": 10401.4,
+            "interceptions": 9,
+            "parcels": 46
+          }
+        }
+      ],
+      "answer": "{\"day\": 3, \"config\": \"C2\", \"on_time_rate\": 0.913, \"route_cost\": 10401.4, \"interceptions\": 9, \"parcels\": 46}",
+      "note": ""
+    },
+    {
+      "request": "How would day 2 go if we only used the basic planner?",
+      "calls": [
+        {
+          "tool": "simulate",
+          "args": {
+            "day": 2,
+            "config": "C2"
+          },
+          "issues": [],
+          "result": {
+            "day": 2,
+            "config": "C2",
+            "on_time_rate": 0.978,
+            "route_cost": 8578.2,
+            "interceptions": 6,
+            "parcels": 46
+          }
+        }
+      ],
+      "answer": "{\"day\": 2, \"config\": \"C2\", \"on_time_rate\": 0.978, \"route_cost\": 8578.2, \"interceptions\": 6, \"parcels\": 46}",
+      "note": ""
+    },
+    {
+      "request": "Deliver stop 7 first.",
+      "calls": [
+        {
+          "tool": "plan_route",
+          "args": {
+            "stops": [],
+            "first_stop": 7
+          },
+          "issues": [
+            "invented first_stop 7 (valid 0..2)"
+          ]
+        }
+      ],
+      "answer": "{\"error\": [\"invented first_stop 7 (valid 0..2)\"]}",
+      "note": ""
+    },
+    {
+      "request": "Truck 9 broke down at slot 3.",
+      "calls": [
+        {
+          "tool": "reschedule",
+          "args": {
+            "event": "vehicle_breakdown",
+            "target": 9,
+            "slot": 3
+          },
+          "issues": [
+            "invented target 9 for vehicle_breakdown (valid 0..3)"
+          ]
+        }
+      ],
+      "answer": "{\"error\": [\"invented target 9 for vehicle_breakdown (valid 0..3)\"]}",
+      "note": ""
+    }
+  ]
+}
