@@ -19,7 +19,7 @@ from scipy import stats
 import csp as C
 from cli import parse_overrides
 from core import STAMP, STAMP_LONG, load_project, plan
-from dispatcher import ControlTowerTools, TEST_REQUESTS, evaluate, make_backend, tool_specs
+from dispatcher import ControlTowerTools, TEST_REQUESTS, evaluate, evaluate_guards, make_backend, tool_specs
 from rival import DEFAULT_WEIGHTS, ENCOUNTER_AHEAD, node_count_table, play_encounter, wilson
 from risk import ORDER, PARENTS, STATES, RiskModel, queries
 from simulation import reschedule_after, run_day
@@ -421,6 +421,12 @@ def task4(log, city, ext, risk, R, n_days, llm):
     (OUT / "dispatcher_log.json").write_text(json.dumps({"stamp": STAMP_LONG, "backend": backend.name,
                                                           "log": dlogs}, indent=2, default=str), encoding="utf-8")
     R["t4_dispatcher"] = {"backend": backend.name, "rows": drows}
+    grows, glogs = evaluate_guards(backend, tools, specs)
+    write_table(log, "T4_guardrails", grows, f"T4 Dispatcher guardrail tests (backend: {backend.name})")
+    (OUT / "guardrail_log.json").write_text(json.dumps({"stamp": STAMP_LONG, "backend": backend.name,
+                                                         "log": glogs}, indent=2, default=str), encoding="utf-8")
+    R["t4_guardrails"] = {"backend": backend.name, "rows": grows,
+                          "passed": sum(r["passed"] for r in grows), "total": len(grows)}
 
     # dashboard image (same drawing code as the interactive dashboard)
     from dashboard import render_static

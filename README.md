@@ -75,6 +75,26 @@ The dispatcher turns a plain-English request into one of four tool calls — `pl
 `reschedule`, `query_risk` — and validates every argument before running it (unknown stops, vehicles, slots
 or regions are rejected and logged as failures).
 
+### Guardrails (`guardrails.py`)
+
+Every request, from `run_all.py`, the web page or the dashboard, goes through `dispatch()`, which adds three layers:
+
+| Layer | Rule | What happens |
+|---|---|---|
+| Input | empty, or longer than 300 characters | refused |
+| Input | prompt injection ("ignore previous instructions", "system prompt", "you are now", role tags) | refused before any model sees it |
+| Input | asks for API keys, passwords or credentials | refused |
+| Input | no delivery, routing, risk or schedule words | refused as out of scope |
+| Input | e-mail addresses, phone numbers, key-like strings | redacted, never forwarded |
+| Tool call | more than 3 executed calls, a second `simulate`, the same call twice | call refused |
+| Tool call | `reschedule` with a slot or vehicle the user did not write | held; the user is asked to confirm with numbers |
+| Output | a number in the answer that is in no tool result | answer replaced by the tool results |
+| Output | personal data, answers over 600 characters | redacted / cut |
+
+The Claude backend also wraps the user's text in `<request>` tags, tells the model to ignore instructions
+inside it, caps `max_tokens` at 1024 and sets a 60 s timeout. `results/T4_guardrails.md` holds 10
+guardrail tests (all pass with the offline backend) and `results/guardrail_log.json` their full log.
+
 Two backends:
 
 * **offline-rules** (default): keyword rules, no network. This is **not** an LLM; it is a baseline that makes
@@ -99,7 +119,8 @@ Two backends:
 | `csp.py` | Parcels, `FleetCSP`, backtracking (MRV, FC), min-conflicts. |
 | `risk.py` | Trip simulator (hidden ground truth), CPT estimation, pgmpy model, rejection sampling, risk maps. |
 | `simulation.py` | One day of operations for C0/C1/C2, disruptions and rescheduling. |
-| `dispatcher.py` | Tool schemas, validation, Claude and offline backends, the 10 test requests. |
+| `dispatcher.py` | Tool schemas, validation, Claude and offline backends, the 10 test requests, `dispatch()`. |
+| `guardrails.py` | Input, tool-call and output guardrails for the dispatcher, with the guardrail tests' rules. |
 | `webapp.py`, `web/` | Web frontend: local server plus a top-down control-tower page. |
 | `dashboard.py` | tkinter dashboard: map and routes, schedule, risk, rival, dispatcher. |
 | `run_all.py` | Reproduces every table and figure in the report. |

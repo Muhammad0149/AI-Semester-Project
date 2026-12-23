@@ -218,3 +218,4 @@ input[type="range"] { width: 100%; accent-color: var(--amber); }
 }
 .tao .you { color: var(--cyan); }
 .tao .bad { color: #ff8a8a; }
+.tao .guard { color: #c08cff; }

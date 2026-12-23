@@ -20,7 +20,7 @@ from pathlib import Path
 import numpy as np
 
 from core import CMS_IDS, RUSH_SLOTS, STAMP_LONG, load_project, road_segments
-from dispatcher import ControlTowerTools, make_backend, tool_specs
+from dispatcher import ControlTowerTools, dispatch, make_backend, tool_specs
 from oel_instance import make_instance
 from rival import DEFAULT_WEIGHTS, GameContext, alphabeta, minimax, play_encounter
 from risk import RiskModel
@@ -193,12 +193,7 @@ def api_dispatch(prm):
     if key not in STATE["backends"]:
         STATE["backends"][key] = make_backend(STATE["llm"], city, ext)
     backend = STATE["backends"][key]
-    log = []
-    try:
-        answer = backend.run(prm["text"], tools, specs, log)
-    except Exception as e:
-        answer = f"error: {e}"
-    return {"backend": backend.name, "answer": answer, "calls": log}
+    return dispatch(prm.get("text", ""), backend, tools, specs)
 
 
 ROUTES = {"/api/day": api_day, "/api/risk": api_risk, "/api/rival": api_rival, "/api/dispatch": api_dispatch}

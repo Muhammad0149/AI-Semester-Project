@@ -110,7 +110,7 @@ def main():
     from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
     from matplotlib.figure import Figure
 
-    from dispatcher import ControlTowerTools, make_backend, tool_specs
+    from dispatcher import ControlTowerTools, dispatch, make_backend, tool_specs
     from risk import RiskModel
     from simulation import reschedule_after, run_day
 
@@ -205,12 +205,11 @@ def main():
         req = text or entry.get().strip()
         if not req:
             return
-        log = []
-        try:
-            ans = backend.run(req, tools, specs, log)
-        except Exception as ex:
-            ans = f"error: {ex}"
-        dlog.insert("end", f"\nYOU: {req}\n")
+        res = dispatch(req, backend, tools, specs)
+        log, ans = res["calls"], res["answer"]
+        dlog.insert("end", f"\nYOU: {res['request']}\n")
+        for g in res["guards"]:
+            dlog.insert("end", f"  GUARD {g['stage']}/{g['rule']}: {g['detail']}\n")
         for c in log:
             dlog.insert("end", f"  tool {c['tool']} {json.dumps(c['args'])}"
                                f"{'  REJECTED: ' + '; '.join(c['issues']) if c['issues'] else ''}\n")

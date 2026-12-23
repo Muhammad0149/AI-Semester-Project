@@ -263,23 +263,30 @@ async function playGame() {
 }
 
 // ------------------------------------------------------------------ dispatcher tab
+// Everything written into the log is escaped: user text and model output are never treated as HTML.
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]);
+}
 async function send(text) {
-  text = (text || $("dispatchInput").value).trim();
-  if (!text) return;
+  text = text || $("dispatchInput").value;
+  if (text === "") return;   // a blank-but-not-empty request still goes to the server to show the guard
   const box = $("dispatchLog");
-  box.innerHTML += `<span class="you">YOU: ${text}</span>\n`;
+  const add = (s, cls = "") => { box.innerHTML += cls ? `<span class="${cls}">${esc(s)}</span>\n` : `${esc(s)}\n`; };
+  add(`YOU: ${text}`, "you");
   $("dispatchInput").value = "";
   try {
     const j = await post("/api/dispatch", { ...params(), text });
+    for (const g of j.guards) add(`  GUARD ${g.stage}/${g.rule}: ${g.detail}`, g.stage === "input" && j.blocked ? "bad" : "guard");
     for (const c of j.calls) {
-      box.innerHTML += `  tool ${c.tool}(${JSON.stringify(c.args)})\n`;
-      if (c.issues && c.issues.length) box.innerHTML += `<span class="bad">  REJECTED: ${c.issues.join("; ")}</span>\n`;
-      else if (c.result) box.innerHTML += `  → ${JSON.stringify(c.result)}\n`;
+      add(`  tool ${c.tool}(${JSON.stringify(c.args)})`);
+      if (c.issues && c.issues.length) add(`  REJECTED: ${c.issues.join("; ")}`, "bad");
+      else if (c.result) add(`  → ${JSON.stringify(c.result)}`);
     }
-    if (!j.calls.length) box.innerHTML += `  (no tool called)\n`;
-    box.innerHTML += `TOWER [${j.backend}]: ${j.answer}\n\n`;
+    if (!j.calls.length) add("  (no tool called)");
+    add(`TOWER [${j.backend}]: ${j.answer}`);
+    box.innerHTML += "\n";
   } catch (e) {
-    box.innerHTML += `<span class="bad">error: ${e.message}</span>\n\n`;
+    add(`error: ${e.message}`, "bad");
   }
   box.scrollTop = box.scrollHeight;
 }
@@ -495,7 +502,7 @@ async function init() {
   $("gSlip").value = d.instance.slip_probability; $("vGSlip").textContent = (+d.instance.slip_probability).toFixed(2);
   $("gKind").value = d.instance.adversary;
   $("dispatchLog").textContent = `Dispatcher backend: ${d.llm === "claude" ? "Claude (your own credentials)" : "offline keyword rules (start with --llm claude for the LLM)"}\n` +
-    "Tools: plan_route, simulate, reschedule, query_risk. Invalid or invented arguments are rejected before anything runs.\n\n";
+    "Tools: plan_route, simulate, reschedule, query_risk. Invalid or invented arguments are rejected before anything runs.\nGuardrails: input (length, prompt injection, secrets, personal data, scope), tool calls (budget, one simulate, no repeats, reschedule only with stated numbers), output (numbers must come from tool results).\n\n";
   draw();
   await runDay();
 }

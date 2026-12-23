@@ -24,6 +24,7 @@
         }
       ],
       "answer": "{\"stop_order\": [2, 0, 1], \"moves\": 37, \"cost\": 235.4}",
+      "guards": [],
       "note": ""
     },
     {
@@ -50,6 +51,7 @@
         }
       ],
       "answer": "{\"stop_order\": [0, 1], \"moves\": 25, \"cost\": 166.1}",
+      "guards": [],
       "note": ""
     },
     {
@@ -74,6 +76,7 @@
         }
       ],
       "answer": "{\"region\": \"east\", \"slot\": 1, \"weather\": \"rain\", \"mean_p_delay\": 0.539, \"max_p_delay\": 0.83, \"risk_factor\": 1.393}",
+      "guards": [],
       "note": ""
     },
     {
@@ -98,6 +101,7 @@
         }
       ],
       "answer": "{\"region\": \"depot\", \"slot\": 8, \"weather\": \"storm\", \"mean_p_delay\": 0.915, \"max_p_delay\": 0.992, \"risk_factor\": 1.668}",
+      "guards": [],
       "note": ""
     },
     {
@@ -122,7 +126,7 @@
             "trips_after": 12,
             "parcels_rescheduled": 24,
             "parcels_dropped": 0,
-            "time_s": 0.001,
+            "time_s": 0.002,
             "vehicles_in_use": [
               0,
               1,
@@ -131,7 +135,8 @@
           }
         }
       ],
-      "answer": "{\"event\": \"vehicle_breakdown\", \"target\": 3, \"slot\": 4, \"method\": \"backtracking\", \"assignments_tried\": 24, \"solver_status\": \"solved\", \"trips_before\": 22, \"trips_after\": 12, \"parcels_rescheduled\": 24, \"parcels_dropped\": 0, \"time_s\": 0.001, \"vehicles_in_use\": [0, 1, 2]}",
+      "answer": "{\"event\": \"vehicle_breakdown\", \"target\": 3, \"slot\": 4, \"method\": \"backtracking\", \"assignments_tried\": 24, \"solver_status\": \"solved\", \"trips_before\": 22, \"trips_after\": 12, \"parcels_rescheduled\": 24, \"parcels_dropped\": 0, \"time_s\": 0.002, \"vehicles_in_use\": [0, 1, 2]}",
+      "guards": [],
       "note": ""
     },
     {
@@ -156,7 +161,7 @@
             "trips_after": 11,
             "parcels_rescheduled": 13,
             "parcels_dropped": 1,
-            "time_s": 0.818,
+            "time_s": 0.793,
             "vehicles_in_use": [
               0,
               1,
@@ -166,7 +171,8 @@
           }
         }
       ],
-      "answer": "{\"event\": \"road_closure\", \"target\": 0, \"slot\": 6, \"method\": \"min-conflicts + repair (dropped 1)\", \"assignments_tried\": 20014, \"solver_status\": \"limit reached\", \"trips_before\": 22, \"trips_after\": 11, \"parcels_rescheduled\": 13, \"parcels_dropped\": 1, \"time_s\": 0.818, \"vehicles_in_use\": [0, 1, 2, 3]}",
+      "answer": "{\"event\": \"road_closure\", \"target\": 0, \"slot\": 6, \"method\": \"min-conflicts + repair (dropped 1)\", \"assignments_tried\": 20014, \"solver_status\": \"limit reached\", \"trips_before\": 22, \"trips_after\": 11, \"parcels_rescheduled\": 13, \"parcels_dropped\": 1, \"time_s\": 0.793, \"vehicles_in_use\": [0, 1, 2, 3]}",
+      "guards": [],
       "note": ""
     },
     {
@@ -190,6 +196,7 @@
         }
       ],
       "answer": "{\"day\": 3, \"config\": \"C2\", \"on_time_rate\": 0.913, \"route_cost\": 10401.4, \"interceptions\": 9, \"parcels\": 46}",
+      "guards": [],
       "note": ""
     },
     {
@@ -213,6 +220,7 @@
         }
       ],
       "answer": "{\"day\": 2, \"config\": \"C2\", \"on_time_rate\": 0.978, \"route_cost\": 8578.2, \"interceptions\": 6, \"parcels\": 46}",
+      "guards": [],
       "note": ""
     },
     {
@@ -229,7 +237,8 @@
           ]
         }
       ],
-      "answer": "{\"error\": [\"invented first_stop 7 (valid 0..2)\"]}",
+      "answer": "Nothing was run: invented first_stop 7 (valid 0..2)",
+      "guards": [],
       "note": ""
     },
     {
@@ -247,7 +256,8 @@
           ]
         }
       ],
-      "answer": "{\"error\": [\"invented target 9 for vehicle_breakdown (valid 0..3)\"]}",
+      "answer": "Nothing was run: invented target 9 for vehicle_breakdown (valid 0..3)",
+      "guards": [],
       "note": ""
     }
   ]
